@@ -72,7 +72,7 @@ gradle build
 
 Needs JDK 25 and Gradle 9.6. The mod jar ends up in `build/libs/`.
 
-Every push to `main` is built by GitHub Actions. Pushing a tag like `v1.1.0` also creates a GitHub release with the jar attached.
+Every push to `main` is built by GitHub Actions. When `mod_version` in `gradle.properties` is raised and pushed to `main`, the workflow creates a release `v<version>` with the jar attached (pushing a `v*` tag works too).
 
 ## Changelog
 

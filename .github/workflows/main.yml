@@ -40,7 +40,36 @@ jobs:
           name: riftweight-mod
           path: dist/*.jar
 
-      - name: Release erstellen
+      - name: Version auslesen
+        id: ver
+        run: |
+          echo "version=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "mc=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Gibt es das Release schon?
+        id: exists
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.ver.outputs.version }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Neues Release, sobald mod_version in gradle.properties erhoeht und auf main gepusht wird
+      - name: Release erstellen (main)
+        if: steps.exists.outputs.found == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Rift Weight ${{ steps.ver.outputs.version }} (Minecraft ${{ steps.ver.outputs.mc }})
+          files: dist/*.jar
+          generate_release_notes: true
+
+      - name: Release erstellen (Tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
